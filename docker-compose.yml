@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  sm-dp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: m2m-sm-dp
+    environment:
+      - RSP_PSK=${RSP_PSK:-00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff}
+      - RSP_PROFILE_SIZE=${RSP_PROFILE_SIZE:-1024}
+    command: ["python", "-m", "uvicorn", "m2m_rsp_sim.app.sm_dp.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+
+  sm-sr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: m2m-sm-sr
+    environment:
+      - RSP_PSK=${RSP_PSK:-00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff}
+      - RSP_USE_PFS_DEFAULT=${RSP_USE_PFS_DEFAULT:-false}
+      - SM_DP_URL=http://sm-dp:8001
+    command: ["python", "-m", "uvicorn", "m2m_rsp_sim.app.sm_sr.main:app", "--host", "0.0.0.0", "--port", "8002"]
+    ports:
+      - "8002:8002"
+    depends_on:
+      - sm-dp
+
+  euicc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: m2m-euicc
+    environment:
+      - RSP_PSK=${RSP_PSK:-00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff}
+      - RSP_USE_PFS_DEFAULT=${RSP_USE_PFS_DEFAULT:-false}
+      - SM_SR_URL=http://sm-sr:8002
+    command: ["python", "-m", "uvicorn", "m2m_rsp_sim.app.euicc.main:app", "--host", "0.0.0.0", "--port", "8003"]
+    ports:
+      - "8003:8003"
+    depends_on:
+      - sm-sr
+
+  prometheus:
+    image: prom/prometheus:v2.49.1
+    container_name: m2m-prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - sm-dp
+      - sm-sr
+      - euicc

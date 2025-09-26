@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'sm-dp'
+    static_configs:
+      - targets: ['sm-dp:8001']
+  - job_name: 'sm-sr'
+    static_configs:
+      - targets: ['sm-sr:8002']
+  - job_name: 'euicc'
+    static_configs:
+      - targets: ['euicc:8003']

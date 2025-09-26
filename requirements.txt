@@ -1,0 +1,15 @@
+fastapi==0.115.12
+uvicorn==0.34.2
+prometheus-client==0.22.1
+pydantic==2.11.7
+anyio==4.9.0
+asyncio==3.4.3
+httptools==0.6.1
+aiohttp==3.9.5
+httpx==0.28.1
+
+# Additional cryptographic primitives used for a more faithful
+# implementation of the M2M RSP protocol.  The ``cryptography``
+# package provides ECDH, HKDF, AES-CTR and CMAC functionality
+# required to simulate real-world cryptographic costs.
+cryptography==42.0.0

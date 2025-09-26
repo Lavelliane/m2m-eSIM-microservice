@@ -1,0 +1,135 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: m2m-rsp
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: m2m-rsp-config
+  namespace: m2m-rsp
+data:
+  RSP_PSK: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+  RSP_USE_PFS_DEFAULT: "false"
+  RSP_PROFILE_SIZE: "1024"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sm-dp
+  namespace: m2m-rsp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sm-dp
+  template:
+    metadata:
+      labels:
+        app: sm-dp
+    spec:
+      containers:
+        - name: sm-dp
+          image: m2m-rsp/sm-dp:latest
+          envFrom:
+            - configMapRef:
+                name: m2m-rsp-config
+          ports:
+            - containerPort: 8001
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sm-dp
+  namespace: m2m-rsp
+spec:
+  selector:
+    app: sm-dp
+  ports:
+    - protocol: TCP
+      port: 8001
+      targetPort: 8001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sm-sr
+  namespace: m2m-rsp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sm-sr
+  template:
+    metadata:
+      labels:
+        app: sm-sr
+    spec:
+      containers:
+        - name: sm-sr
+          image: m2m-rsp/sm-sr:latest
+          envFrom:
+            - configMapRef:
+                name: m2m-rsp-config
+          env:
+            - name: SM_DP_URL
+              value: "http://sm-dp:8001"
+          ports:
+            - containerPort: 8002
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sm-sr
+  namespace: m2m-rsp
+spec:
+  selector:
+    app: sm-sr
+  ports:
+    - protocol: TCP
+      port: 8002
+      targetPort: 8002
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: euicc
+  namespace: m2m-rsp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: euicc
+  template:
+    metadata:
+      labels:
+        app: euicc
+    spec:
+      containers:
+        - name: euicc
+          image: m2m-rsp/euicc:latest
+          envFrom:
+            - configMapRef:
+                name: m2m-rsp-config
+          env:
+            - name: SM_SR_URL
+              value: "http://sm-sr:8002"
+          ports:
+            - containerPort: 8003
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: euicc
+  namespace: m2m-rsp
+spec:
+  selector:
+    app: euicc
+  ports:
+    - protocol: TCP
+      port: 8003
+      targetPort: 8003
