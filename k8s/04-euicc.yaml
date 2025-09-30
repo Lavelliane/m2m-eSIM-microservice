@@ -1,0 +1,91 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: euicc
+  namespace: m2m-rsp-sim
+  labels:
+    app: euicc
+    component: iot-device
+spec:
+  serviceName: euicc-headless
+  replicas: 10
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: euicc
+  template:
+    metadata:
+      labels:
+        app: euicc
+        component: iot-device
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8003"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: euicc
+        image: docker.io/m2m-rsp/euicc:latest
+        imagePullPolicy: Never
+        command: ["python", "-m", "uvicorn", "m2m_rsp_sim.app.euicc.main:app", "--host", "0.0.0.0", "--port", "8003", "--workers", "$(UVICORN_WORKERS)", "--timeout-keep-alive", "5"]
+        envFrom:
+        - configMapRef:
+            name: m2m-rsp-config
+        env:
+        - name: UVICORN_WORKERS
+          value: "1"  # Override via setup.sh based on hardware profile
+        - name: SM_SR_URL
+          value: "http://sm-sr:8002"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        ports:
+        - containerPort: 8003
+          name: http
+          protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: 8003
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 8003
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: euicc-headless
+  namespace: m2m-rsp-sim
+  labels:
+    app: euicc
+spec:
+  clusterIP: None
+  selector:
+    app: euicc
+  ports:
+  - port: 8003
+    targetPort: 8003
+    name: http
+    protocol: TCP

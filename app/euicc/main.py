@@ -93,7 +93,7 @@ async def start_session(body: dict) -> dict:
     )
     async with httpx.AsyncClient() as client:
         try:
-            resp = await client.post(f"{SM_SR_BASE}/es3", json=es3_req.dict(), timeout=20.0)
+            resp = await client.post(f"{SM_SR_BASE}/es3", json=es3_req.dict(), timeout=10.0)
             resp.raise_for_status()
             es3_resp = ES3Response(**resp.json())
         except Exception as exc:
@@ -140,7 +140,7 @@ async def download_profile(body: dict) -> dict:
     es8_req = ES8Request(session_id=session_id)
     async with httpx.AsyncClient() as client:
         try:
-            resp = await client.post(f"{SM_SR_BASE}/es8", json=es8_req.dict(), timeout=30.0)
+            resp = await client.post(f"{SM_SR_BASE}/es8", json=es8_req.dict(), timeout=15.0)
             resp.raise_for_status()
             es8_resp = ES8Response(**resp.json())
         except Exception as exc:

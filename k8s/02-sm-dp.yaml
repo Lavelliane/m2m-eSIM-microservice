@@ -1,0 +1,75 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sm-dp
+  namespace: m2m-rsp-sim
+  labels:
+    app: sm-dp
+    component: central-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sm-dp
+  template:
+    metadata:
+      labels:
+        app: sm-dp
+        component: central-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8001"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: sm-dp
+        image: docker.io/m2m-rsp/sm-dp:latest
+        imagePullPolicy: Never
+        command: ["python", "-m", "uvicorn", "m2m_rsp_sim.app.sm_dp.main:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "$(UVICORN_WORKERS)", "--timeout-keep-alive", "5"]
+        env:
+        - name: UVICORN_WORKERS
+          value: "1"  # Override via setup.sh based on hardware profile
+        envFrom:
+        - configMapRef:
+            name: m2m-rsp-config
+        ports:
+        - containerPort: 8001
+          name: http
+          protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: 8001
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 8001
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+          limits:
+            cpu: "2000m"
+            memory: "4Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sm-dp
+  namespace: m2m-rsp-sim
+  labels:
+    app: sm-dp
+spec:
+  selector:
+    app: sm-dp
+  ports:
+  - port: 8001
+    targetPort: 8001
+    name: http
+    protocol: TCP
+  type: ClusterIP

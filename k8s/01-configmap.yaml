@@ -1,0 +1,21 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: m2m-rsp-config
+  namespace: m2m-rsp-sim
+data:
+  # Cryptographic configuration
+  RSP_PSK: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+  RSP_USE_PFS_DEFAULT: "false"
+  RSP_PROFILE_SIZE: "1024"
+  
+  # Processing delays (milliseconds) - set to 0 for realistic crypto-only delays
+  RSP_REGISTER_DELAY_MS: "0"
+  RSP_ES3_DELAY_MS: "0"
+  RSP_ES5_DELAY_MS: "0"
+  RSP_ES8_DELAY_MS: "0"
+  
+  # Network emulation profile (applied by netem daemonset if enabled)
+  # Options: none, nb-iot, lte
+  NETWORK_PROFILE: "none"

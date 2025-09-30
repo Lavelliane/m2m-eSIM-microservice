@@ -1,0 +1,29 @@
+# Kubernetes secrets and local configs
+*.secret
+*.key
+*.crt
+
+# Local kustomize builds
+kustomization-build/
+
+# Generated override files
+*-override.yaml
+
+# Temporary files
+*.tmp
+*.bak
+
+# Logs
+*.log
+
+# Results and data
+results/
+data/
+*.csv
+*.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

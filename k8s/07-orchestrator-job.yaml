@@ -1,0 +1,44 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: euicc-fleet-test
+  namespace: m2m-rsp-sim
+  labels:
+    app: orchestrator
+spec:
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: orchestrator
+    spec:
+      serviceAccountName: euicc-orchestrator
+      restartPolicy: Never
+      containers:
+      - name: orchestrator
+        image: docker.io/m2m-rsp/orchestrator:latest
+        imagePullPolicy: Never
+        env:
+        - name: K8S_NAMESPACE
+          value: "m2m-rsp-sim"
+        - name: ITERATIONS
+          value: "10"
+        - name: USE_PFS
+          value: "false"
+        - name: OUTPUT_DIR
+          value: "/data"
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+      volumes:
+      - name: data
+        emptyDir: {}
+  backoffLimit: 1

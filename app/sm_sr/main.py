@@ -127,7 +127,7 @@ async def es3(req: ES3Request) -> ES3Response:
             }
             if use_pfs:
                 payload["shared_secret"] = shared_secret_hex
-            await client.post(f"{SM_DP_BASE}/init_session", json=payload, timeout=10.0)
+            await client.post(f"{SM_DP_BASE}/init_session", json=payload, timeout=8.0)
         except Exception as exc:
             logger.error(f"Failed to init session in SM‑DP: {exc}")
             # The SM‑DP may be unavailable; still create session locally
@@ -152,7 +152,7 @@ async def es8(req: ES8Request) -> ES8Response:
     async with httpx.AsyncClient() as client:
         try:
             es5_req = {"session_id": req.session_id, "profile_id": "default"}
-            resp = await client.post(f"{SM_DP_BASE}/es5", json=es5_req, timeout=20.0)
+            resp = await client.post(f"{SM_DP_BASE}/es5", json=es5_req, timeout=15.0)
             resp.raise_for_status()
             data = resp.json()
             ciphertext_hex = data["ciphertext"]
