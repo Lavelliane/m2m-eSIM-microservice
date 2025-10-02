@@ -135,9 +135,6 @@ class EuiccFleetOrchestrator:
         euicc_url = f"http://{euicc['ip']}:8003"
         start_time = time.time()
         
-        # Get initial resource metrics
-        metrics_start = self._get_pod_metrics(euicc["name"])
-        
         result = {
             "euicc_name": euicc["name"],
             "euicc_ip": euicc["ip"],
@@ -146,9 +143,7 @@ class EuiccFleetOrchestrator:
             "error": None,
             "session_id": None,
             "start_time": start_time,
-            "phase_timings": {},
-            "cpu_millicores_start": metrics_start.get("cpu_millicores"),
-            "memory_mb_start": metrics_start.get("memory_mb")
+            "phase_timings": {}
         }
         
         try:
@@ -190,38 +185,29 @@ class EuiccFleetOrchestrator:
                 
                 result["status"] = "success"
                 result["duration"] = time.time() - start_time
-                
-                # Get final resource metrics
-                metrics_end = self._get_pod_metrics(euicc["name"])
-                result["cpu_millicores_end"] = metrics_end.get("cpu_millicores")
-                result["memory_mb_end"] = metrics_end.get("memory_mb")
         
         except asyncio.TimeoutError:
             result["status"] = "timeout"
             result["error"] = f"Timeout after {timeout}s"
             result["duration"] = time.time() - start_time
-            metrics_end = self._get_pod_metrics(euicc["name"])
-            result["cpu_millicores_end"] = metrics_end.get("cpu_millicores")
-            result["memory_mb_end"] = metrics_end.get("memory_mb")
-            logger.warning(f"[{euicc['name']}] TIMEOUT after {timeout}s (CPU: {result['cpu_millicores_end']}m, Mem: {result['memory_mb_end']}MB)")
+            logger.warning(f"[{euicc['name']}] TIMEOUT after {timeout}s")
         
         except aiohttp.ClientError as e:
             result["status"] = "network_error"
             result["error"] = f"Network error: {str(e)}"
             result["duration"] = time.time() - start_time
-            metrics_end = self._get_pod_metrics(euicc["name"])
-            result["cpu_millicores_end"] = metrics_end.get("cpu_millicores")
-            result["memory_mb_end"] = metrics_end.get("memory_mb")
-            logger.warning(f"[{euicc['name']}] NETWORK ERROR: {str(e)} (CPU: {result['cpu_millicores_end']}m, Mem: {result['memory_mb_end']}MB)")
+            logger.warning(f"[{euicc['name']}] NETWORK ERROR: {str(e)}")
         
         except Exception as e:
             result["status"] = "error"
             result["error"] = str(e)
             result["duration"] = time.time() - start_time
-            metrics_end = self._get_pod_metrics(euicc["name"])
-            result["cpu_millicores_end"] = metrics_end.get("cpu_millicores")
-            result["memory_mb_end"] = metrics_end.get("memory_mb")
-            logger.warning(f"[{euicc['name']}] ERROR: {str(e)} (CPU: {result['cpu_millicores_end']}m, Mem: {result['memory_mb_end']}MB)")
+            logger.warning(f"[{euicc['name']}] ERROR: {str(e)}")
+        
+        # Get resource metrics once after completion (success or failure)
+        metrics = self._get_pod_metrics(euicc["name"])
+        result["cpu_millicores"] = metrics.get("cpu_millicores")
+        result["memory_mb"] = metrics.get("memory_mb")
         
         return result
     
@@ -286,8 +272,7 @@ class EuiccFleetOrchestrator:
             writer = csv.DictWriter(f, fieldnames=[
                 "iteration", "euicc_name", "status", "duration",
                 "es3_time", "es8_time", "activate_time",
-                "cpu_millicores_start", "cpu_millicores_end",
-                "memory_mb_start", "memory_mb_end",
+                "cpu_millicores", "memory_mb",
                 "error"
             ])
             writer.writeheader()
@@ -300,10 +285,8 @@ class EuiccFleetOrchestrator:
                     "es3_time": f"{res['phase_timings'].get('es3', 0):.3f}",
                     "es8_time": f"{res['phase_timings'].get('es8', 0):.3f}",
                     "activate_time": f"{res['phase_timings'].get('activate', 0):.3f}",
-                    "cpu_millicores_start": res.get("cpu_millicores_start", ""),
-                    "cpu_millicores_end": res.get("cpu_millicores_end", ""),
-                    "memory_mb_start": res.get("memory_mb_start", ""),
-                    "memory_mb_end": res.get("memory_mb_end", ""),
+                    "cpu_millicores": res.get("cpu_millicores", ""),
+                    "memory_mb": res.get("memory_mb", ""),
                     "error": res.get("error", "")
                 })
         logger.info(f"Exported to {csv_file}")

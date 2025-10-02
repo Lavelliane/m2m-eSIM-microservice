@@ -77,18 +77,18 @@ Sample Failures (first 5):
 Results are exported to `/tmp/m2m-rsp-results/fleet_summary_TIMESTAMP.csv` with resource metrics:
 
 ```csv
-iteration,euicc_name,status,duration,es3_time,es8_time,activate_time,cpu_millicores_start,cpu_millicores_end,memory_mb_start,memory_mb_end,error
-1,euicc-0,success,0.134,0.045,0.056,0.033,45.2,52.1,85.3,92.1,
-1,euicc-1,success,0.142,0.048,0.058,0.036,48.1,54.3,87.2,93.5,
-1,euicc-2,timeout,30.001,0.045,,,98.5,99.8,120.4,127.9,Timeout after 30s
-1,euicc-3,success,0.138,0.046,0.057,0.035,46.7,53.2,86.1,91.8,
+iteration,euicc_name,status,duration,es3_time,es8_time,activate_time,cpu_millicores,memory_mb,error
+1,euicc-0,success,0.134,0.045,0.056,0.033,48.5,89.2,
+1,euicc-1,success,0.142,0.048,0.058,0.036,51.3,91.5,
+1,euicc-2,timeout,30.001,0.045,,,99.2,125.8,Timeout after 30s
+1,euicc-3,success,0.138,0.046,0.057,0.035,49.8,88.7,
 ```
 
 **Resource Metrics Columns:**
-- `cpu_millicores_start` - CPU usage at start of provisioning (in millicores, 1000m = 1 CPU)
-- `cpu_millicores_end` - CPU usage at end of provisioning
-- `memory_mb_start` - Memory usage at start (in MB)
-- `memory_mb_end` - Memory usage at end (in MB)
+- `cpu_millicores` - CPU usage captured after provisioning completes (in millicores, 1000m = 1 CPU)
+- `memory_mb` - Memory usage captured after provisioning completes (in MB)
+
+**Note**: Metrics are captured once after each provisioning session (success or failure), providing a snapshot of resource usage.
 
 ### JSON Export
 
@@ -106,10 +106,8 @@ Detailed results in `/tmp/m2m-rsp-results/fleet_results_TIMESTAMP.json` with res
     "start_time": 1696034567.123,
     "duration": 0.134,
     "iteration": 1,
-    "cpu_millicores_start": 45.2,
-    "cpu_millicores_end": 52.1,
-    "memory_mb_start": 85.3,
-    "memory_mb_end": 92.1,
+    "cpu_millicores": 48.5,
+    "memory_mb": 89.2,
     "phase_timings": {
       "es3": 0.045,
       "es8": 0.056,
@@ -122,10 +120,8 @@ Detailed results in `/tmp/m2m-rsp-results/fleet_results_TIMESTAMP.json` with res
     "error": "Timeout after 30s",
     "duration": 30.001,
     "iteration": 1,
-    "cpu_millicores_start": 98.5,
-    "cpu_millicores_end": 99.8,
-    "memory_mb_start": 120.4,
-    "memory_mb_end": 127.9,
+    "cpu_millicores": 99.2,
+    "memory_mb": 125.8,
     "phase_timings": {
       "es3": 0.045
     }
@@ -137,30 +133,30 @@ Detailed results in `/tmp/m2m-rsp-results/fleet_results_TIMESTAMP.json` with res
 
 ### Correlating Failures with Resource Usage
 
-The CSV now includes CPU and memory metrics to help identify resource-related issues:
+The CSV includes CPU and memory metrics to help identify resource-related issues:
 
 **Analyze CPU-constrained failures:**
 ```bash
 # Find high CPU usage during timeouts
 cat /tmp/m2m-rsp-results/*.csv | awk -F',' '$3=="timeout" && $8>90 {print $2, $8"m CPU"}'
 
-# Average CPU increase during successful provisioning
-cat /tmp/m2m-rsp-results/*.csv | awk -F',' '$3=="success" {sum+=($9-$8); count++} END {print "Avg CPU increase:", sum/count "m"}'
+# Average CPU usage during successful provisioning
+cat /tmp/m2m-rsp-results/*.csv | awk -F',' '$3=="success" {sum+=$8; count++} END {print "Avg CPU:", sum/count "m"}'
 ```
 
 **Analyze memory-constrained failures:**
 ```bash
 # Find high memory usage during timeouts
-cat /tmp/m2m-rsp-results/*.csv | awk -F',' '$3=="timeout" && $10>110 {print $2, $10"MB"}'
+cat /tmp/m2m-rsp-results/*.csv | awk -F',' '$3=="timeout" && $9>110 {print $2, $9"MB"}'
 
-# Memory growth during provisioning
-cat /tmp/m2m-rsp-results/*.csv | awk -F',' '$3=="success" {sum+=($11-$10); count++} END {print "Avg memory increase:", sum/count "MB"}'
+# Average memory usage during successful provisioning
+cat /tmp/m2m-rsp-results/*.csv | awk -F',' '$3=="success" {sum+=$9; count++} END {print "Avg memory:", sum/count "MB"}'
 ```
 
 **Identify resource-constrained pods:**
 ```bash
 # Pods consistently using >90% of limits (Profile A: 100m CPU, 128MB RAM)
-cat /tmp/m2m-rsp-results/*.csv | awk -F',' '$9>90 || $11>115 {print $2, "CPU:"$9"m, MEM:"$11"MB"}' | sort | uniq -c
+cat /tmp/m2m-rsp-results/*.csv | awk -F',' '$8>90 || $9>115 {print $2, "CPU:"$8"m, MEM:"$9"MB"}' | sort | uniq -c
 ```
 
 **JSON analysis with jq:**
@@ -171,12 +167,12 @@ cat /tmp/m2m-rsp-results/*.json | jq -r '
   map({
     status: .[0].status, 
     count: length, 
-    avg_cpu_end: (map(.cpu_millicores_end // 0) | add / length),
-    avg_mem_end: (map(.memory_mb_end // 0) | add / length)
+    avg_cpu: (map(.cpu_millicores // 0) | add / length),
+    avg_mem: (map(.memory_mb // 0) | add / length)
   })'
 
 # Find pods that hit resource limits during failures
-cat /tmp/m2m-rsp-results/*.json | jq '.[] | select(.status!="success" and .cpu_millicores_end > 95) | {euicc_name, status, cpu: .cpu_millicores_end, memory: .memory_mb_end}'
+cat /tmp/m2m-rsp-results/*.json | jq '.[] | select(.status!="success" and .cpu_millicores > 95) | {euicc_name, status, cpu: .cpu_millicores, memory: .memory_mb}'
 ```
 
 ### Understanding the Metrics
@@ -222,7 +218,7 @@ cat /tmp/m2m-rsp-results/*.json | jq '.[] | select(.status!="success" and .cpu_m
 # Measure: How many devices timeout under resource constraints?
 # Analyze: CPU and memory usage during failures
 cat /tmp/m2m-rsp-results/*.csv | awk -F',' '
-  $3=="timeout" {timeouts++; cpu_sum+=$9; mem_sum+=$11}
+  $3=="timeout" {timeouts++; cpu_sum+=$8; mem_sum+=$9}
   END {print "Timeouts:", timeouts, "Avg CPU:", cpu_sum/timeouts"m", "Avg Mem:", mem_sum/timeouts"MB"}'
 ```
 

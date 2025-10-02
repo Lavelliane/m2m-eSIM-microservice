@@ -174,9 +174,11 @@ cat /data/simulation_*.json | jq '.[] | select(.status != "success") | .status' 
 | Success Rate            | 60-80%    | >95%      |
 | Timeout Rate            | 20-40%    | <5%       |
 | Avg. Latency (full)     | 8-15s     | 2-4s      |
-| CPU Usage (eUICC avg)   | 45-50m    | 100-200m  |
+| CPU Usage (eUICC)       | 45-50m    | 100-200m  |
 | Memory Usage (eUICC)    | 55-64Mi   | 80-150Mi  |
 | Concurrent Capacity     | 1 session | 2-4 sessions |
+
+**Note**: CPU and memory metrics are captured once after each provisioning session completes (success or failure).
 
 ## Why This is NOT Manipulation
 
