@@ -49,7 +49,7 @@ from ..common.models import (
     ES5Request,
     ES5Response,
 )
-from ..utils import random_bytes, b2hex, hex2b, simulate_delay, get_logger, RSPMetrics
+from ..utils import random_bytes, b2hex, hex2b, simulate_delay, simulate_network_delay, get_logger, RSPMetrics
 
 
 app = FastAPI(title="M2M RSP SM-DP", version="0.1")
@@ -67,6 +67,7 @@ async def register_euicc(req: RegisterRequest) -> RegisterResponse:
     start = asyncio.get_event_loop().time()
     logger.info(f"Registering eUICC {req.euicc_id}")
     await simulate_delay(config.Settings.REGISTER_DELAY_MS)
+    await simulate_network_delay()  # Simulate network latency
     # Generate a transaction identifier for demonstration purposes
     tx_id = uuid.uuid4().hex
     duration = asyncio.get_event_loop().time() - start
@@ -114,6 +115,7 @@ async def init_session(request: Request) -> JSONResponse:
         "profile": profile,
     }
     logger.info(f"Initialized session {session_id} (PFS={use_pfs})")
+    await simulate_network_delay()  # Simulate network latency
     return JSONResponse({"status": "ok"})
 
 
@@ -129,6 +131,7 @@ async def es5(req: ES5Request) -> ES5Response:
     ciphertext, mac = crypto.encrypt_and_authenticate(
         session["enc_key"], session["mac_key"], session["profile"]
     )
+    await simulate_network_delay()  # Simulate network latency
     duration = asyncio.get_event_loop().time() - start
     metrics.record("es5", duration)
     return ES5Response(ciphertext=b2hex(ciphertext), mac=b2hex(mac))

@@ -47,7 +47,7 @@ from ..common.models import (
     ActivateRequest,
     ActivateResponse,
 )
-from ..utils import random_bytes, b2hex, hex2b, simulate_delay, get_logger, RSPMetrics
+from ..utils import random_bytes, b2hex, hex2b, simulate_delay, simulate_network_delay, get_logger, RSPMetrics
 
 
 app = FastAPI(title="M2M RSP SM-SR", version="0.1")
@@ -132,6 +132,7 @@ async def es3(req: ES3Request) -> ES3Response:
             logger.error(f"Failed to init session in SM‑DP: {exc}")
             # The SM‑DP may be unavailable; still create session locally
     await simulate_delay(config.Settings.ES3_DELAY_MS)
+    await simulate_network_delay()  # Simulate network latency
     duration = asyncio.get_event_loop().time() - start_time
     metrics.record("es3", duration)
     return ES3Response(
@@ -162,6 +163,7 @@ async def es8(req: ES8Request) -> ES8Response:
             metrics.record("es8", duration, status="error")
             raise HTTPException(status_code=500, detail=f"SM‑DP error: {exc}")
     await simulate_delay(config.Settings.ES8_DELAY_MS)
+    await simulate_network_delay()  # Simulate network latency
     duration = asyncio.get_event_loop().time() - start_time
     metrics.record("es8", duration)
     return ES8Response(ciphertext=ciphertext_hex, mac=mac_hex)
@@ -177,6 +179,7 @@ async def activate(req: ActivateRequest) -> ActivateResponse:
     # Mark the profile as active
     session.active_profile = req.profile_id
     await simulate_delay(10)
+    await simulate_network_delay()  # Simulate network latency
     duration = asyncio.get_event_loop().time() - start_time
     metrics.record("activate", duration)
     return ActivateResponse(status=f"Profile {req.profile_id} activated")

@@ -49,6 +49,46 @@ async def simulate_delay(ms: int) -> None:
     await asyncio.sleep(ms / 1000.0)
 
 
+def get_network_delay() -> float:
+    """Get network delay in seconds based on NETWORK_PROFILE environment variable.
+    
+    Returns the one-way network delay in seconds. This simulates network latency
+    for different connectivity scenarios:
+    
+    - none: 0ms (no delay)
+    - lte: 100ms ± 20ms (Cat-M1 LTE)
+    - nb-iot: 250ms ± 50ms (NB-IoT)
+    
+    The delay includes random jitter for realistic simulation.
+    """
+    profile = os.environ.get("NETWORK_PROFILE", "none").lower()
+    
+    if profile == "lte":
+        # LTE Cat-M1: 100ms baseline with ±20ms jitter
+        base_delay = 0.100  # 100ms
+        jitter = secrets.randbelow(41) / 1000.0 - 0.020  # -20ms to +20ms
+        return base_delay + jitter
+    elif profile == "nb-iot":
+        # NB-IoT: 250ms baseline with ±50ms jitter
+        base_delay = 0.250  # 250ms
+        jitter = secrets.randbelow(101) / 1000.0 - 0.050  # -50ms to +50ms
+        return base_delay + jitter
+    else:
+        # No network emulation
+        return 0.0
+
+
+async def simulate_network_delay() -> None:
+    """Simulate network latency based on the configured network profile.
+    
+    This function should be called before sending HTTP responses to simulate
+    realistic network round-trip delays in IoT environments.
+    """
+    delay = get_network_delay()
+    if delay > 0:
+        await asyncio.sleep(delay)
+
+
 # ----------------------------------------------------------------------------
 # Logging
 # ----------------------------------------------------------------------------

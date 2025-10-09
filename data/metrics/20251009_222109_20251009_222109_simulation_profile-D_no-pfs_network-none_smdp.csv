@@ -1,0 +1,9 @@
+metric_type,metric_name,value,unit,pod,timestamp
+cpu_usage,cpu_rate,0.004491196553006645,cores,sm-dp-b64b5685b-7pw6m,1760019684.589
+memory_usage,resident_memory,55746560,bytes,sm-dp-b64b5685b-7pw6m,1760019684.686
+memory_usage,resident_memory_mb,53,MB,sm-dp-b64b5685b-7pw6m,1760019684.784
+latency_es5,latency_es5_p50,0.0025,seconds,sm-dp-b64b5685b-7pw6m,1760019684.881
+latency_es5,latency_es5_p95,0.004749999999999999,seconds,sm-dp-b64b5685b-7pw6m,1760019684.982
+latency_es5,latency_es5_p99,0.00495,seconds,sm-dp-b64b5685b-7pw6m,1760019685.238
+resource_limits,cpu_limit,4,cpu,sm-dp,1760019685
+resource_limits,memory_limit,8Gi,memory,sm-dp,1760019685

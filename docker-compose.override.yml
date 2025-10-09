@@ -1,0 +1,19 @@
+services:
+  sm-dp:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: "256M"
+  sm-sr:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: "256M"
+  euicc:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: "128M"

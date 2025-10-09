@@ -42,7 +42,7 @@ from ..common.models import (
     ActivateRequest,
     ActivateResponse,
 )
-from ..utils import random_bytes, b2hex, hex2b, simulate_delay, get_logger, RSPMetrics
+from ..utils import random_bytes, b2hex, hex2b, simulate_delay, simulate_network_delay, get_logger, RSPMetrics
 
 
 app = FastAPI(title="M2M RSP eUICC", version="0.1")
@@ -121,6 +121,7 @@ async def start_session(body: dict) -> dict:
         dek=dek,
     )
     await simulate_delay(config.Settings.ES3_DELAY_MS)
+    await simulate_network_delay()  # Simulate network latency
     duration = asyncio.get_event_loop().time() - start_time
     metrics.record("es3", duration)
     return {"session_id": es3_resp.session_id, "server_random": es3_resp.server_random, "dh_public": es3_resp.dh_public}
@@ -157,6 +158,7 @@ async def download_profile(body: dict) -> dict:
     # Store profile in session
     session.profile = plaintext
     await simulate_delay(config.Settings.ES8_DELAY_MS)
+    await simulate_network_delay()  # Simulate network latency
     duration = asyncio.get_event_loop().time() - start_time
     metrics.record("es8", duration)
     return {"status": "ok", "profile_length": len(plaintext)}
@@ -185,6 +187,7 @@ async def activate_profile(body: dict) -> dict:
             raise HTTPException(status_code=500, detail=f"SM‑SR error: {exc}")
     session.active = True
     await simulate_delay(10)
+    await simulate_network_delay()  # Simulate network latency
     duration = asyncio.get_event_loop().time() - start_time
     metrics.record("activate", duration)
     return {"status": act_resp.status}

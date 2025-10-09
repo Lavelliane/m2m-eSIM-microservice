@@ -1,0 +1,29 @@
+M2M RSP Metrics Collection Summary
+==================================
+
+Collection Time: Thu Oct  9 21:41:44 PST 2025
+Unique ID: 20251009_214123_simulation
+Hardware Profile: A
+PFS Status: no-pfs
+Network Profile: none
+CPU Limit (eUICC): 50m
+Memory Limit (eUICC): 64Mi
+
+Collected Metrics Files:
+------------------------
+1. 20251009_214123_20251009_214123_simulation_profile-A_no-pfs_network-none_smdp.csv - SM-DP+ metrics
+2. 20251009_214123_20251009_214123_simulation_profile-A_no-pfs_network-none_smsr.csv - SM-SR metrics
+3. 20251009_214123_20251009_214123_simulation_profile-A_no-pfs_network-none_euicc.csv - eUICC fleet metrics
+
+Data Location: /Users/jhurykevinlastre/Documents/projects/m2m-eSIM-microservice/k8s/scripts/macos/../../../data/metrics
+
+Metrics Included:
+  • CPU Usage (rate)
+  • Memory Usage (bytes and MB)
+  • Latency (ES3, ES5, ES8, Activate) - P50, P95, P99
+  • HTTP Requests (by endpoint)
+  • Success/Failure Rates
+  • Throughput (provisioning per second)
+  • Error Rates (by type)
+  • Resource Limits
+

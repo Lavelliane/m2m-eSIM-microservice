@@ -1,0 +1,15 @@
+metric_type,metric_name,value,unit,pod,timestamp
+cpu_usage,cpu_rate,0.027996201586560902,cores,sm-sr-675bf75d48-6glpw,1760027556.325
+memory_usage,resident_memory,81199104,bytes,sm-sr-675bf75d48-6glpw,1760027556.419
+memory_usage,resident_memory_mb,77,MB,sm-sr-675bf75d48-6glpw,1760027556.512
+latency_es3,latency_es3_p50,0.7235294117647059,seconds,sm-sr-675bf75d48-6glpw,1760027556.609
+latency_es3,latency_es3_p95,0.9750000000000001,seconds,sm-sr-675bf75d48-6glpw,1760027556.700
+latency_es3,latency_es3_p99,0.9973529411764706,seconds,sm-sr-675bf75d48-6glpw,1760027556.793
+latency_es8,latency_es8_p50,0.712962962962963,seconds,sm-sr-675bf75d48-6glpw,1760027556.884
+latency_es8,latency_es8_p95,0.9768518518518519,seconds,sm-sr-675bf75d48-6glpw,1760027556.974
+latency_es8,latency_es8_p99,1.0500000000000094,seconds,sm-sr-675bf75d48-6glpw,1760027557.062
+latency_activate,latency_activate_p50,0.35,seconds,sm-sr-675bf75d48-6glpw,1760027557.158
+latency_activate,latency_activate_p95,0.48500000000000004,seconds,sm-sr-675bf75d48-6glpw,1760027557.248
+latency_activate,latency_activate_p99,0.497,seconds,sm-sr-675bf75d48-6glpw,1760027557.403
+resource_limits,cpu_limit,2,cpu,sm-sr,1760027557
+resource_limits,memory_limit,2Gi,memory,sm-sr,1760027557
